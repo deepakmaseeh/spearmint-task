@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testimonial Slide Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-4 sm:p-6">
+
+    <div class="w-full max-w-4xl flex flex-col lg:flex-row gap-8">
+        <!-- Controls Column -->
+        <div class="w-full lg:w-1/3">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2 font-playfair">Testimonial Creator</h1>
+            <p class="text-slate-600 mb-6">Fill in the details to create a beautiful testimonial slide.</p>
+            <div class="bg-white rounded-xl shadow-lg p-6 space-y-5">
+                <div>
+                    <label for="headshot-upload" class="block text-sm font-medium text-slate-700 mb-2">User Headshot</label>
+                    <input type="file" id="headshot-upload" accept="image/*" class="block w-full text-sm text-slate-500
+                        file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0
+                        file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700
+                        hover:file:bg-teal-100 transition-colors duration-200 cursor-pointer">
+                </div>
+                <div>
+                    <label for="quote-input" class="block text-sm font-medium text-slate-700 mb-2">Testimonial Quote</label>
+                    <textarea id="quote-input" rows="4" class="w-full text-base p-2 rounded-md border border-slate-300 shadow-sm focus:border-teal-500 focus:ring-teal-500" placeholder="Working with them was a fantastic experience..."></textarea>
+                </div>
+                <div>
+                    <label for="name-input" class="block text-sm font-medium text-slate-700 mb-2">Full Name</label>
+                    <input type="text" id="name-input" class="w-full text-base p-2 rounded-md border border-slate-300 shadow-sm focus:border-teal-500 focus:ring-teal-500" placeholder="Jane Doe">
+                </div>
+                <div>
+                    <label for="title-input" class="block text-sm font-medium text-slate-700 mb-2">Title / Company</label>
+                    <input type="text" id="title-input" class="w-full text-base p-2 rounded-md border border-slate-300 shadow-sm focus:border-teal-500 focus:ring-teal-500" placeholder="CEO, Example Inc.">
+                </div>
+                <button id="download-btn" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 ease-in-out mt-4">
+                    Download as PNG
+                </button>
+            </div>
+        </div>
+
+        <!-- Preview Column -->
+        <div class="w-full lg:w-2/3 flex items-center justify-center">
+             <!-- Testimonial Slide Template -->
+            <div id="testimonial-card" class="bg-gradient-to-br from-green-100 via-teal-100 to-cyan-200 shadow-2xl rounded-2xl w-full max-w-xl aspect-square p-12 sm:p-16 flex flex-col relative overflow-hidden">
+                <!-- Decorative Quote Mark -->
+                <span class="font-playfair absolute top-0 left-4 text-9xl text-black/10 select-none z-0">“</span>
+                
+                <!-- Main Content -->
+                <div class="flex-grow flex flex-col justify-center relative z-10">
+                    <!-- Quote Text -->
+                    <p id="quote-text" class="font-playfair text-3xl sm:text-4xl font-bold text-slate-800 leading-snug">"Working with them was a fantastic experience. The results exceeded our expectations and the team was a pleasure to collaborate with."</p>
+                    
+                     <!-- Name, Title & Headshot -->
+                    <div class="mt-10 flex items-center gap-4">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-4 border-white shadow-md flex-shrink-0">
+                            <img id="headshot-img" src="https://placehold.co/200x200/e2e8f0/334155?text=Photo" alt="User Headshot" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <p id="name-text" class="text-xl font-bold text-slate-900">Jane Doe</p>
+                            <p id="title-text" class="text-md text-slate-600">CEO, Example Inc.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Logo -->
+                <div class="absolute bottom-10 right-12 h-10 z-10">
+                    <img src="http://googleusercontent.com/file_content/9" alt="Company Logo" class="h-full object-contain opacity-50">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Get DOM Elements ---
+        const headshotUpload = document.getElementById('headshot-upload');
+        const quoteInput = document.getElementById('quote-input');
+        const nameInput = document.getElementById('name-input');
+        const titleInput = document.getElementById('title-input');
+        
+        const headshotImg = document.getElementById('headshot-img');
+        const quoteText = document.getElementById('quote-text');
+        const nameText = document.getElementById('name-text');
+        const titleText = document.getElementById('title-text');
+        
+        const downloadBtn = document.getElementById('download-btn');
+        const testimonialCard = document.getElementById('testimonial-card');
+
+        // Store original placeholder text
+        const quotePlaceholder = quoteText.innerText;
+        const namePlaceholder = nameText.innerText;
+        const titlePlaceholder = titleText.innerText;
+
+        // --- Event Listeners ---
+
+        // Update headshot image
+        headshotUpload.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    headshotImg.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Update quote text
+        quoteInput.addEventListener('input', () => {
+            quoteText.innerText = quoteInput.value.trim() ? `"${quoteInput.value.trim()}"` : quotePlaceholder;
+        });
+
+        // Update name text
+        nameInput.addEventListener('input', () => {
+            nameText.innerText = nameInput.value.trim() || namePlaceholder;
+        });
+        
+        // Update title text
+        titleInput.addEventListener('input', () => {
+            titleText.innerText = titleInput.value.trim() || titlePlaceholder;
+        });
+
+        // Download functionality
+        downloadBtn.addEventListener('click', () => {
+            html2canvas(testimonialCard, {
+                scale: 2, // Scale up for higher resolution (approx 1080px)
+                useCORS: true,
+                backgroundColor: null // Use null for gradient backgrounds
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'testimonial-slide.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(err => {
+                console.error("Error generating image:", err);
+                alert("Sorry, there was an error creating the image.");
+            });
+        });
+    </script>
+</body>
+</html>
+
